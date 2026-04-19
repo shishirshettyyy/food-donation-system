@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FoodShare User Dashboard - Track your donations and deliveries">
+    <title>My Dashboard | FoodShare</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Auth guard - check login before loading page
+        const _u = JSON.parse(localStorage.getItem('foodshare_user') || 'null');
+        if (!_u) window.location.href = '/login';
+    </script>
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🍲</div>
+            <div>
+                <h1>FoodShare</h1>
+                <span class="brand-sub">My Dashboard</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Overview</div>
+            <a class="nav-item active" data-page="home" id="nav-home">
+                <i data-lucide="home"></i>
+                <span>Home</span>
+            </a>
+            <a class="nav-item" data-page="my-donations" id="nav-my-donations">
+                <i data-lucide="heart"></i>
+                <span>My Donations</span>
+            </a>
+            <a class="nav-item" data-page="browse-food" id="nav-browse-food">
+                <i data-lucide="search"></i>
+                <span>Browse Food</span>
+            </a>
+            <a class="nav-item" data-page="deliveries" id="nav-deliveries">
+                <i data-lucide="truck"></i>
+                <span>Deliveries</span>
+            </a>
+
+            <div class="nav-section-label">Community</div>
+            <a class="nav-item" data-page="my-reviews" id="nav-my-reviews">
+                <i data-lucide="star"></i>
+                <span>My Reviews</span>
+            </a>
+            <a class="nav-item" data-page="centers" id="nav-centers">
+                <i data-lucide="building-2"></i>
+                <span>Donation Centers</span>
+            </a>
+
+            <div class="nav-section-label">Account</div>
+            <a class="nav-item" data-page="profile" id="nav-profile">
+                <i data-lucide="user-circle"></i>
+                <span>My Profile</span>
+            </a>
+            <a class="nav-item" onclick="logout()" style="color:#f87171;cursor:pointer">
+                <i data-lucide="log-out"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+                    <i data-lucide="menu" style="width:22px;height:22px"></i>
+                </button>
+                <span class="page-title-header" id="pageTitleHeader">Home</span>
+            </div>
+            <div class="header-right">
+                <button class="header-btn" title="Notifications">
+                    <i data-lucide="bell" style="width:18px;height:18px"></i>
+                    <span class="notif-dot"></span>
+                </button>
+                <div class="user-avatar" id="userAvatar" title="User">U</div>
+            </div>
+        </header>
+
+        <div class="page-container">
+            <!-- ═══════ HOME ═══════ -->
+            <section class="page-section active" id="page-home">
+                <div class="hero-section">
+                    <div class="hero-bg"><img src="images/hero_banner.png" alt="Hero"></div>
+                    <div class="hero-overlay"></div>
+                    <div class="hero-content">
+                        <div class="hero-text">
+                            <h2>Welcome back, <span class="gradient-text" id="userName">User</span> 👋</h2>
+                            <p id="userGreeting">Your generosity makes a difference. Track your donations, browse available food, and help build a hunger-free community.</p>
+                            <div class="hero-stats">
+                                <div class="hero-stat-item"><div class="value" id="stat-myDonations">0</div><div class="label">My Donations</div></div>
+                                <div class="hero-stat-item"><div class="value" id="stat-myQty">0</div><div class="label">Items Donated</div></div>
+                                <div class="hero-stat-item"><div class="value" id="stat-myDelivered">0</div><div class="label">Delivered</div></div>
+                            </div>
+                        </div>
+                        <div class="hero-image"><img src="images/food_donation.png" alt="Food"></div>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="user-stats-grid"></div>
+
+                <!-- Quick Actions -->
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">Quick Actions</h3>
+                <div class="cards-grid" style="margin-bottom:28px">
+                    <div class="card" style="cursor:pointer" onclick="navigateTo('my-donations')">
+                        <div class="card-header">
+                            <div class="d-flex align-center gap-8">
+                                <span style="font-size:32px">🎁</span>
+                                <div>
+                                    <div class="card-title">Donate Food</div>
+                                    <span style="font-size:12px;color:var(--text-muted)">Share your surplus food</span>
+                                </div>
+                            </div>
+                            <i data-lucide="arrow-right" style="width:20px;height:20px;color:var(--accent-primary-light)"></i>
+                        </div>
+                    </div>
+                    <div class="card" style="cursor:pointer" onclick="navigateTo('browse-food')">
+                        <div class="card-header">
+                            <div class="d-flex align-center gap-8">
+                                <span style="font-size:32px">🔍</span>
+                                <div>
+                                    <div class="card-title">Browse Available Food</div>
+                                    <span style="font-size:12px;color:var(--text-muted)">See what's available near you</span>
+                                </div>
+                            </div>
+                            <i data-lucide="arrow-right" style="width:20px;height:20px;color:#22d3ee"></i>
+                        </div>
+                    </div>
+                    <div class="card" style="cursor:pointer" onclick="navigateTo('my-reviews')">
+                        <div class="card-header">
+                            <div class="d-flex align-center gap-8">
+                                <span style="font-size:32px">⭐</span>
+                                <div>
+                                    <div class="card-title">Write a Review</div>
+                                    <span style="font-size:12px;color:var(--text-muted)">Share your experience</span>
+                                </div>
+                            </div>
+                            <i data-lucide="arrow-right" style="width:20px;height:20px;color:#fbbf24"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="table-container">
+                    <div class="table-header"><h3>My Recent Donations</h3></div>
+                    <div class="table-responsive">
+                        <table><thead><tr><th>Food Item</th><th>Category</th><th>Qty</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody id="my-recent-tbody"></tbody></table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══════ MY DONATIONS ═══════ -->
+            <section class="page-section" id="page-my-donations">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>My Donations</h2><p>Manage your food donations</p></div>
+                    <button class="btn btn-primary" onclick="openDonateModal()"><i data-lucide="plus-circle" style="width:18px;height:18px"></i> New Donation</button>
+                </div>
+                <div class="cards-grid" id="my-donations-cards"></div>
+            </section>
+
+            <!-- ═══════ BROWSE FOOD ═══════ -->
+            <section class="page-section" id="page-browse-food">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Available Food</h2><p>Browse all available food donations</p></div>
+                </div>
+                <div class="section-visual">
+                    <div class="visual-image"><img src="images/food_donation.png" alt="Food"></div>
+                    <div class="visual-content"><h3>Find Food <span class="text-emerald">Near You</span></h3><p>Browse available donations from generous donors in your community. Fresh produce, prepared meals, grains, and more are waiting to reach those in need.</p></div>
+                </div>
+                <div class="cards-grid" id="browse-food-cards"></div>
+            </section>
+
+            <!-- ═══════ DELIVERIES ═══════ -->
+            <section class="page-section" id="page-deliveries">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Deliveries</h2><p>Track all delivery activity</p></div>
+                </div>
+                <div class="section-visual">
+                    <div class="visual-content"><h3>Track <span class="text-cyan">Deliveries</span></h3><p>Monitor the status of food deliveries from pickup to final destination.</p></div>
+                    <div class="visual-image"><img src="images/delivery.png" alt="Delivery"></div>
+                </div>
+                <div class="cards-grid" id="user-delivery-cards"></div>
+            </section>
+
+            <!-- ═══════ MY REVIEWS ═══════ -->
+            <section class="page-section" id="page-my-reviews">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>My Reviews</h2><p>Your ratings and feedback</p></div>
+                    <button class="btn btn-primary" onclick="openReviewModal()"><i data-lucide="message-square-plus" style="width:18px;height:18px"></i> Write Review</button>
+                </div>
+                <div class="cards-grid" id="my-reviews-cards"></div>
+            </section>
+
+            <!-- ═══════ DONATION CENTERS ═══════ -->
+            <section class="page-section" id="page-centers">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Donation Centers</h2><p>Find centers near you</p></div>
+                </div>
+                <div class="cards-grid" id="centers-cards"></div>
+            </section>
+
+            <!-- ═══════ PROFILE ═══════ -->
+            <section class="page-section" id="page-profile">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>My Profile</h2><p>Manage your account details</p></div>
+                </div>
+                <div class="card" style="max-width:600px">
+                    <div class="card-header">
+                        <div class="d-flex align-center gap-8">
+                            <div class="user-avatar" style="width:56px;height:56px;font-size:22px" id="profileAvatar">U</div>
+                            <div>
+                                <div class="card-title" id="profileName">User</div>
+                                <span style="font-size:12px;color:var(--text-muted)" id="profileEmail">user@email.com</span>
+                            </div>
+                        </div>
+                        <span class="badge badge-donor" id="profileBadge">donor</span>
+                    </div>
+                    <div class="card-body">
+                        <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+                            <div class="form-group"><label>Full Name</label><input id="p-name" value="" placeholder="Your name"></div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Gender</label>
+                                    <select id="p-gender"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+                                </div>
+                                <div class="form-group"><label>I am a</label>
+                                    <select id="p-user_type"><option value="donor">Donor</option><option value="recipient">Recipient</option></select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Phone</label><input id="p-phone" placeholder="Phone number"></div>
+                                <div class="form-group"><label>Address</label><input id="p-address" placeholder="Your address"></div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="margin-top:8px"><i data-lucide="save" style="width:16px;height:16px"></i> Update Profile</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header"><h3 id="modalTitle">Add New</h3><button class="modal-close" onclick="closeUserModal()"><i data-lucide="x" style="width:18px;height:18px"></i></button></div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeUserModal()">Cancel</button><button class="btn btn-primary" id="modalSubmitBtn">Save</button></div>
+    </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/user-app.js"></script>
+</body>
+</html>

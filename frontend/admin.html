@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FoodShare Admin Dashboard - Manage donations, deliveries, and users">
+    <title>Admin Dashboard | FoodShare</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Auth guard
+        const user = JSON.parse(localStorage.getItem('foodshare_user') || 'null');
+        if (!user || user.role !== 'admin') {
+            window.location.href = '/login';
+        }
+    </script>
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🍲</div>
+            <div>
+                <h1>FoodShare</h1>
+                <span class="brand-sub">Admin Panel</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Main</div>
+            <a class="nav-item active" data-page="dashboard" id="nav-dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-item" data-page="users" id="nav-users">
+                <i data-lucide="users"></i>
+                <span>Users</span>
+            </a>
+            <a class="nav-item" data-page="food" id="nav-food">
+                <i data-lucide="salad"></i>
+                <span>Food Donations</span>
+                <span class="nav-badge" id="food-badge">0</span>
+            </a>
+            <a class="nav-item" data-page="delivery" id="nav-delivery">
+                <i data-lucide="truck"></i>
+                <span>Deliveries</span>
+            </a>
+
+            <div class="nav-section-label">Management</div>
+            <a class="nav-item" data-page="heads" id="nav-heads">
+                <i data-lucide="building-2"></i>
+                <span>Center Heads</span>
+            </a>
+            <a class="nav-item" data-page="addresses" id="nav-addresses">
+                <i data-lucide="map-pin"></i>
+                <span>Addresses</span>
+            </a>
+            <a class="nav-item" data-page="reviews" id="nav-reviews">
+                <i data-lucide="star"></i>
+                <span>Reviews</span>
+            </a>
+            <a class="nav-item" data-page="reports" id="nav-reports">
+                <i data-lucide="bar-chart-3"></i>
+                <span>Reports</span>
+            </a>
+
+            <div class="nav-section-label" style="margin-top:auto;padding-top:20px">Account</div>
+            <a class="nav-item" onclick="logout()" style="color:#f87171;cursor:pointer">
+                <i data-lucide="log-out"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+                    <i data-lucide="menu" style="width:22px;height:22px"></i>
+                </button>
+                <span class="page-title-header" id="pageTitleHeader">Dashboard</span>
+            </div>
+            <div class="header-right">
+                <div class="header-search">
+                    <i data-lucide="search"></i>
+                    <input type="text" placeholder="Search..." id="globalSearch">
+                </div>
+                <button class="header-btn" title="Notifications">
+                    <i data-lucide="bell" style="width:18px;height:18px"></i>
+                    <span class="notif-dot"></span>
+                </button>
+                <div class="user-avatar" id="userAvatar" title="Admin">A</div>
+            </div>
+        </header>
+
+        <div class="page-container">
+            <!-- ═══════ DASHBOARD ═══════ -->
+            <section class="page-section active" id="page-dashboard">
+                <div class="hero-section">
+                    <div class="hero-bg"><img src="images/hero_banner.png" alt="Hero"></div>
+                    <div class="hero-overlay"></div>
+                    <div class="hero-content">
+                        <div class="hero-text">
+                            <h2>Welcome, <span class="gradient-text" id="adminName">Admin</span></h2>
+                            <p>Manage donations, track deliveries, and oversee the entire platform from your admin dashboard.</p>
+                            <div class="hero-stats">
+                                <div class="hero-stat-item"><div class="value" id="hero-donations">0</div><div class="label">Donations</div></div>
+                                <div class="hero-stat-item"><div class="value" id="hero-delivered">0</div><div class="label">Delivered</div></div>
+                                <div class="hero-stat-item"><div class="value" id="hero-centers">0</div><div class="label">Centers</div></div>
+                            </div>
+                        </div>
+                        <div class="hero-image"><img src="images/food_donation.png" alt="Food"></div>
+                    </div>
+                </div>
+                <div class="stats-grid" id="dashboard-stats"></div>
+                <div class="chart-grid">
+                    <div class="chart-card"><h3><i data-lucide="trending-up" style="width:20px;height:20px;color:var(--accent-primary-light)"></i> Donation Trends</h3><canvas id="donationTrendChart"></canvas></div>
+                    <div class="chart-card"><h3><i data-lucide="pie-chart" style="width:20px;height:20px;color:#22d3ee"></i> Category Breakdown</h3><canvas id="categoryChart"></canvas></div>
+                </div>
+                <div class="table-container">
+                    <div class="table-header"><h3>Recent Donations</h3></div>
+                    <div class="table-responsive">
+                        <table><thead><tr><th>Food Item</th><th>Donor</th><th>Category</th><th>Qty</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody id="recent-donations-tbody"></tbody></table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══════ USERS ═══════ -->
+            <section class="page-section" id="page-users">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>User Management</h2><p>Manage all donors, recipients, and admins</p></div>
+                    <button class="btn btn-primary" onclick="openModal('user')"><i data-lucide="user-plus" style="width:18px;height:18px"></i> Add User</button>
+                </div>
+                <div class="toolbar">
+                    <button class="filter-btn active" onclick="filterUsers('all', this)">All</button>
+                    <button class="filter-btn" onclick="filterUsers('donor', this)">Donors</button>
+                    <button class="filter-btn" onclick="filterUsers('recipient', this)">Recipients</button>
+                    <button class="filter-btn" onclick="filterUsers('admin', this)">Admins</button>
+                </div>
+                <div class="table-container"><div class="table-responsive">
+                    <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Gender</th><th>Type</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+                    <tbody id="users-tbody"></tbody></table>
+                </div></div>
+            </section>
+
+            <!-- ═══════ FOOD ═══════ -->
+            <section class="page-section" id="page-food">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Food Donations</h2><p>Browse and manage all food donation listings</p></div>
+                    <button class="btn btn-primary" onclick="openModal('food')"><i data-lucide="plus-circle" style="width:18px;height:18px"></i> New Donation</button>
+                </div>
+                <div class="section-visual">
+                    <div class="visual-image"><img src="images/food_donation.png" alt="Food"></div>
+                    <div class="visual-content"><h3>Every Meal <span class="text-emerald">Matters</span></h3><p>Manage all food donations across the platform. Monitor availability, track deliveries, and ensure nothing goes to waste.</p></div>
+                </div>
+                <div class="toolbar">
+                    <button class="filter-btn active" onclick="filterFood('all', this)">All</button>
+                    <button class="filter-btn" onclick="filterFood('available', this)">Available</button>
+                    <button class="filter-btn" onclick="filterFood('delivered', this)">Delivered</button>
+                    <button class="filter-btn" onclick="filterFood('expired', this)">Expired</button>
+                </div>
+                <div class="cards-grid" id="food-cards"></div>
+            </section>
+
+            <!-- ═══════ DELIVERY ═══════ -->
+            <section class="page-section" id="page-delivery">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Delivery Tracking</h2><p>Monitor and manage all food deliveries</p></div>
+                    <button class="btn btn-primary" onclick="openModal('delivery')"><i data-lucide="package-plus" style="width:18px;height:18px"></i> New Delivery</button>
+                </div>
+                <div class="section-visual">
+                    <div class="visual-content"><h3>Track Every <span class="text-cyan">Delivery</span></h3><p>Real-time delivery tracking ensures every donation reaches its destination.</p></div>
+                    <div class="visual-image"><img src="images/delivery.png" alt="Delivery"></div>
+                </div>
+                <div class="toolbar">
+                    <button class="filter-btn active" onclick="filterDelivery('all', this)">All</button>
+                    <button class="filter-btn" onclick="filterDelivery('pending', this)">Pending</button>
+                    <button class="filter-btn" onclick="filterDelivery('in_transit', this)">In Transit</button>
+                    <button class="filter-btn" onclick="filterDelivery('delivered', this)">Delivered</button>
+                    <button class="filter-btn" onclick="filterDelivery('cancelled', this)">Cancelled</button>
+                </div>
+                <div class="cards-grid" id="delivery-cards"></div>
+            </section>
+
+            <!-- ═══════ HEADS ═══════ -->
+            <section class="page-section" id="page-heads">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Center Heads</h2><p>Manage donation center leadership</p></div>
+                    <button class="btn btn-primary" onclick="openModal('head')"><i data-lucide="user-cog" style="width:18px;height:18px"></i> Add Head</button>
+                </div>
+                <div class="table-container"><div class="table-responsive">
+                    <table><thead><tr><th>ID</th><th>Name</th><th>AID</th><th>Location</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+                    <tbody id="heads-tbody"></tbody></table>
+                </div></div>
+            </section>
+
+            <!-- ═══════ ADDRESSES ═══════ -->
+            <section class="page-section" id="page-addresses">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Address Management</h2><p>Manage pickup, delivery, and storage locations</p></div>
+                    <button class="btn btn-primary" onclick="openModal('address')"><i data-lucide="map-pin-plus" style="width:18px;height:18px"></i> Add Address</button>
+                </div>
+                <div class="cards-grid" id="address-cards"></div>
+            </section>
+
+            <!-- ═══════ REVIEWS ═══════ -->
+            <section class="page-section" id="page-reviews">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Reviews & Ratings</h2><p>Community feedback and service ratings</p></div>
+                    <button class="btn btn-primary" onclick="openModal('review')"><i data-lucide="message-square-plus" style="width:18px;height:18px"></i> Add Review</button>
+                </div>
+                <div class="cards-grid" id="review-cards"></div>
+            </section>
+
+            <!-- ═══════ REPORTS ═══════ -->
+            <section class="page-section" id="page-reports">
+                <div class="page-header">
+                    <div class="page-header-info"><h2>Reports & Analytics</h2><p>Comprehensive insights and metrics</p></div>
+                    <button class="btn btn-secondary" onclick="exportReport()"><i data-lucide="download" style="width:18px;height:18px"></i> Export</button>
+                </div>
+                <div class="report-stat-grid" id="report-stats"></div>
+                <div class="chart-grid">
+                    <div class="chart-card"><h3><i data-lucide="bar-chart-3" style="width:20px;height:20px;color:var(--accent-primary-light)"></i> Delivery Performance by Center</h3><canvas id="headPerformanceChart"></canvas></div>
+                    <div class="chart-card"><h3><i data-lucide="activity" style="width:20px;height:20px;color:#fbbf24"></i> Monthly Donation Volume</h3><canvas id="monthlyVolumeChart"></canvas></div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header"><h3 id="modalTitle">Add New</h3><button class="modal-close" onclick="closeModal()"><i data-lucide="x" style="width:18px;height:18px"></i></button></div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="modalSubmitBtn" onclick="submitModal()">Save</button></div>
+    </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // Set admin name
+    if (user) {
+        document.getElementById('adminName').textContent = user.name;
+        document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+    }
+    function logout() {
+        localStorage.removeItem('foodshare_token');
+        localStorage.removeItem('foodshare_user');
+        window.location.href = '/login';
+    }
+</script>
+<script src="js/app.js"></script>
+</body>
+</html>

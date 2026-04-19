@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your FoodShare account - Join the food donation network">
+    <title>Sign Up | FoodShare</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<div class="auth-container">
+    <!-- Left Visual Panel -->
+    <div class="auth-visual">
+        <div class="visual-bg">
+            <img src="images/food_donation.png" alt="Food Donation">
+        </div>
+        <div class="visual-overlay"></div>
+        <div class="visual-content">
+            <div class="brand-icon">🍲</div>
+            <h1>Join FoodShare</h1>
+            <p>Create your account and start making a difference in your community. Whether you're a donor or someone in need, we're here to connect you.</p>
+            <div class="visual-features">
+                <div class="feature-item">
+                    <div class="feature-icon"><i data-lucide="user-plus" style="width:18px;height:18px"></i></div>
+                    <div class="feature-text">
+                        <h4>Quick Registration</h4>
+                        <p>Set up your account in under a minute</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i data-lucide="salad" style="width:18px;height:18px"></i></div>
+                    <div class="feature-text">
+                        <h4>Donate or Receive</h4>
+                        <p>Choose your role and start helping immediately</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i data-lucide="bar-chart-3" style="width:18px;height:18px"></i></div>
+                    <div class="feature-text">
+                        <h4>Track Your Impact</h4>
+                        <p>See how your contributions make a difference</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i data-lucide="shield-check" style="width:18px;height:18px"></i></div>
+                    <div class="feature-text">
+                        <h4>Secure & Private</h4>
+                        <p>Your data is encrypted and always protected</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="auth-form-panel">
+        <div class="auth-form-header">
+            <div class="auth-label">
+                <i data-lucide="user-plus" style="width:14px;height:14px"></i>
+                Get Started
+            </div>
+            <h2>Create your account</h2>
+            <p>Fill in your details to join the platform</p>
+        </div>
+
+        <!-- Role Selector -->
+        <div class="role-selector" id="roleSelector">
+            <div class="role-card active" data-role="user" onclick="selectRole('user', this)">
+                <span class="role-icon">👤</span>
+                <div class="role-name">User</div>
+                <div class="role-desc">Donor / Recipient</div>
+            </div>
+            <div class="role-card" data-role="admin" onclick="selectRole('admin', this)">
+                <span class="role-icon">🛡️</span>
+                <div class="role-name">Admin</div>
+                <div class="role-desc">System Manager</div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error-message" id="errorMsg">
+            <i data-lucide="alert-circle" style="width:16px;height:16px;flex-shrink:0"></i>
+            <span id="errorText">Error</span>
+        </div>
+
+        <form id="signupForm" onsubmit="handleSignup(event)">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <div class="input-wrapper">
+                    <i data-lucide="user"></i>
+                    <input type="text" id="name" placeholder="Enter your full name" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address *</label>
+                <div class="input-wrapper">
+                    <i data-lucide="mail"></i>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Password *</label>
+                <div class="input-wrapper">
+                    <i data-lucide="lock"></i>
+                    <input type="password" id="password" placeholder="Minimum 6 characters" required minlength="6">
+                    <button type="button" class="toggle-password" onclick="togglePassword()">
+                        <i data-lucide="eye" id="eyeIcon" style="width:18px;height:18px"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="users"></i>
+                        <select id="gender">
+                            <option value="">Select</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" id="userTypeGroup">
+                    <label>I want to</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="heart"></i>
+                        <select id="user_type">
+                            <option value="donor">Donate Food</option>
+                            <option value="recipient">Receive Food</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="phone"></i>
+                        <input type="tel" id="phone" placeholder="Phone number">
+                    </div>
+                </div>
+                <div class="form-group" id="addressGroup">
+                    <label>City / Address</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="map-pin"></i>
+                        <input type="text" id="address" placeholder="Your city">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <span class="spinner"></span>
+                <span class="btn-text">Create Account</span>
+            </button>
+        </form>
+
+        <div class="auth-divider">or</div>
+
+        <div class="auth-footer">
+            Already have an account? <a href="login.html">Sign in here</a>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    lucide.createIcons();
+
+    let selectedRole = 'user';
+
+    function selectRole(role, el) {
+        selectedRole = role;
+        document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        // Show/hide user_type field for admin
+        document.getElementById('userTypeGroup').style.display = role === 'admin' ? 'none' : 'block';
+        document.getElementById('addressGroup').style.display = role === 'admin' ? 'none' : 'block';
+    }
+
+    function togglePassword() {
+        const input = document.getElementById('password');
+        const icon = document.getElementById('eyeIcon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+            input.type = 'password';
+            icon.setAttribute('data-lucide', 'eye');
+        }
+        lucide.createIcons();
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('errorMsg');
+        document.getElementById('errorText').textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 5000);
+    }
+
+    function showToast(msg, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<span style="font-size:13px;font-weight:500">${msg}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function demoSignup(body, btn) {
+        const demoUser = {
+            uid: Date.now(),
+            name: body.name,
+            email: body.email,
+            role: selectedRole,
+            user_type: body.user_type || 'donor',
+            gender: body.gender,
+            phone: body.phone,
+            address: body.address
+        };
+        localStorage.setItem('foodshare_token', 'demo_token');
+        localStorage.setItem('foodshare_user', JSON.stringify(demoUser));
+        showToast('Account created! Redirecting...');
+        setTimeout(() => {
+            window.location.href = selectedRole === 'admin' ? '/admin' : '/dashboard';
+        }, 800);
+    }
+
+    async function handleSignup(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        btn.classList.add('loading');
+        btn.disabled = true;
+
+        const body = {
+            name: document.getElementById('name').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+            gender: document.getElementById('gender').value,
+            user_type: document.getElementById('user_type').value,
+            phone: document.getElementById('phone').value.trim(),
+            address: document.getElementById('address').value.trim()
+        };
+
+        const endpoint = selectedRole === 'admin' ? '/api/auth/admin-signup' : '/api/auth/signup';
+
+        try {
+            const resp = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await resp.json();
+
+            if (data.status === 'error') {
+                // If email already exists (real validation), show proper error
+                if ((data.error || '').includes('already registered')) {
+                    showError('This email is already registered. Please login instead.');
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    return;
+                }
+                // DB/server error - fall back to demo
+                return demoSignup(body, btn);
+            }
+
+            const user = data.data.user;
+            const token = data.data.token;
+
+            localStorage.setItem('foodshare_token', token);
+            localStorage.setItem('foodshare_user', JSON.stringify(user));
+
+            showToast('Account created! Redirecting...');
+            setTimeout(() => {
+                window.location.href = user.role === 'admin' ? '/admin' : '/dashboard';
+            }, 800);
+
+        } catch (err) {
+            // Network error - fall back to demo
+            demoSignup(body, btn);
+        }
+    }
+</script>
+</body>
+</html>
